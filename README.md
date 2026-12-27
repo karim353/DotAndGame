@@ -2,13 +2,33 @@
 
 «Семь единорогов» — карточная игра на четверых. Чтобы победить, первым соберите в стойле семь единорогов. В свой ход можно усилить стойло или помешать сопернику. Картой «Антракт» можно отменить чужой розыгрыш и даже ответить на другую отмену.
 
-[![Запись партии](.github/images/preview.jpg)](https://github.com/karim353/DotAndGame/releases/latest/download/DotAndGame-demo.mp4)
+[![Запись партии](.github/images/preview.jpg)](https://raw.githubusercontent.com/karim353/DotAndGame/main/.github/DotAndGame-demo.mp4)
 
-[Видео партии · 1:30](https://github.com/karim353/DotAndGame/releases/latest/download/DotAndGame-demo.mp4) · [Скачать для macOS](https://github.com/karim353/DotAndGame/releases/latest/download/DotAndGame-macOS.zip) · [Исходники](https://github.com/karim353/DotAndGame/archive/refs/heads/main.zip)
+[Видео партии · 1:30](https://raw.githubusercontent.com/karim353/DotAndGame/main/.github/DotAndGame-demo.mp4) · [Скачать исходники для Windows](https://github.com/karim353/DotAndGame/archive/refs/heads/main.zip)
+
+## Запуск на Windows
+
+Для игры нужна 64-разрядная Windows 10 или 11. В архиве лежат исходники. При первой сборке понадобится подключение к интернету для загрузки пакетов NuGet.
+
+1. Установите [Visual Studio 2026 Community](https://visualstudio.microsoft.com/ru/vs/community/). В Visual Studio Installer выберите [разработку приложений .NET MAUI](https://learn.microsoft.com/ru-ru/dotnet/maui/get-started/installation?view=net-maui-10.0) и оставьте стандартные компоненты. Для проекта нужны .NET 10 SDK и Windows SDK.
+2. Распакуйте ZIP и откройте `DotAndGame.sln`. В обозревателе решений нажмите правой кнопкой на `DotAndGame.App` и выберите **Назначить запускаемым проектом**.
+3. На панели запуска выберите **Windows Machine** («Локальный компьютер») и нажмите **Ctrl + F5**.
+4. В профиле укажите имя и выберите портрет. Чтобы сразу начать партию, нажмите **Играть с ботами**. Сервер запустится автоматически.
+
+Если окно открылось, но интерфейс не загрузился, проверьте наличие [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+### Четыре окна на одном компьютере
+
+Откройте PowerShell в папке с `DotAndGame.sln` и выполните команды по очереди.
+
+```powershell
+dotnet build .\DotAndGame.sln -c Release
+.\scripts\demo-four-clients.ps1
+```
+
+Скрипт откроет окно хоста и подключит ещё трёх игроков. В окне **Игрок 1 · Хост** дождитесь четырёх отметок готовности и нажмите **Начать игру**. Переключайтесь между окнами сочетанием **Alt + Tab**. Оставьте окно хоста открытым до конца партии.
 
 ## Как играть
-
-На Mac распакуйте архив и откройте `DotAndGame.app`. В профиле выберите имя и портрет. Чтобы сыграть одному, нажмите **Играть с ботами**. Для партии в четырёх окнах на одном Mac запустите `4-clients.command` из той же папки.
 
 В начале партии каждый получает пять карт и выбирает малыша. В свой ход возьмите карту из колоды. Затем разыграйте карту с руки или доберите ещё одну. Карту можно перетащить на цель или выбрать нажатием. Повторный клик снимает выбор.
 
@@ -24,30 +44,30 @@
 
 При обрыве связи партия приостанавливается. Чтобы вернуть своё место и карты, нажмите **Переподключиться** в том же окне в течение двух минут.
 
-## Сборка и тесты
+## Запуск из PowerShell
 
-Понадобятся .NET SDK 10 и .NET MAUI. Для macOS нужен Xcode, для Windows — Windows SDK и WebView2. Откройте `DotAndGame.sln` в Rider или Visual Studio и выберите стартовым проектом `DotAndGame.App`.
+После сборки в режиме Release выберите одну из команд в папке решения.
 
-```sh
-dotnet build DotAndGame.sln -c Release
-dotnet test DotAndGame.Tests -c Release
-```
-
-На Mac после сборки выполните `./scripts/4-clients.command`, на Windows — `./scripts/demo-four-clients.ps1`. Для запуска одного окна на Windows есть `./scripts/run.ps1`. Готовая сборка для Mac подписана локально. Если macOS блокирует запуск, соберите приложение из исходников.
+| Команда | Действие |
+|---|---|
+| `.\scripts\run.ps1` | Открыть главное меню |
+| `.\scripts\demo-with-bots.ps1` | Начать партию с тремя ботами |
+| `.\scripts\demo-four-clients.ps1 -Verify` | Проверить раздачу в четырёх окнах и закрыть их |
+| `dotnet test .\DotAndGame.Tests -c Release` | Запустить тесты |
 
 <details>
 <summary>Консольный сервер и клиенты</summary>
 
 Для консольной игры достаточно .NET SDK 10. Из корня проекта запустите сервер в отдельном терминале.
 
-```sh
-dotnet run --project DotAndGame.Server.Console -c Release -- 39740
+```powershell
+dotnet run --project .\DotAndGame.Server.Console -c Release -- 39740
 ```
 
 Для игры с других компьютеров добавьте `--lan` после порта. Откройте четыре терминала и выполните в каждом команду ниже. Замените `SHA256` на отпечаток из окна сервера, укажите разные имена. Для игры по сети замените `127.0.0.1` на адрес хоста.
 
-```sh
-dotnet run --project DotAndGame.Client.Console -c Release -- 127.0.0.1 39740 SHA256 Луна
+```powershell
+dotnet run --project .\DotAndGame.Client.Console -c Release -- 127.0.0.1 39740 SHA256 Луна
 ```
 
 Первый игрок вводит ключ `HOST`, остальные нажимают Enter. Все вводят `ready`, затем хост вводит `start`. Для хода введите номер действия. Команда `show` показывает стол, `quit` завершает сеанс. Чтобы остановить сервер, нажмите Enter в его терминале.
