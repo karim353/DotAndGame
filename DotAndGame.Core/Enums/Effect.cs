@@ -1,0 +1,37 @@
+namespace DotAndGame.Core;
+
+public enum Effect
+{
+    None,
+    Draw,
+    Ward,
+    Clean,
+    Bonus,
+    Steal,
+    Bounce,
+    Pick,
+    Recall,
+    Trade,
+    Baby,
+    Optional,
+    Discard,
+    Destroy,
+    Search,
+    Freeze,
+    Revive,
+    Silence,
+    Start,
+    Sacrifice,
+    Swap,
+    Choice,
+    Tax,
+    Shield,
+    Guard,
+    Pocket,
+    Mute,
+    Small,
+    Fog,
+    Dry,
+    Counter,
+    RecruitBasic
+}

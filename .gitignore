@@ -1,0 +1,23 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+TestResults/
+artifacts/
+*.user
+*.suo
+*.log
+*.trx
+*.WebView2/
+.DS_Store
+._*
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+*.p12
+**/secrets.json
+# Локальная выгрузка курса и исходные атласы остаются у автора.
+references/
