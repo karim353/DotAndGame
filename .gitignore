@@ -19,5 +19,5 @@ artifacts/
 *.key
 *.p12
 **/secrets.json
-# Локальная выгрузка курса и исходные атласы остаются у автора.
+.work/
 references/

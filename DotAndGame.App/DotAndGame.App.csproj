@@ -11,7 +11,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
     <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
-    <ApplicationDisplayVersion>3.4</ApplicationDisplayVersion>
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == ''">maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers>
     <ApplicationVersion>1</ApplicationVersion>
     <CodesignEntitlements>Platforms/MacCatalyst/Entitlements.plist</CodesignEntitlements>
   </PropertyGroup>
