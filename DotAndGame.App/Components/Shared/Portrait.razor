@@ -1,0 +1,12 @@
+@* Масштаб и положение каждого портрета задаются в portraits.css. *@
+<span class="portrait-art art-@Index @(Index < 6 ? "medallion" : "cutout")" aria-hidden="true">
+    <img @key="Index" src="@Source" alt="" draggable="false" />
+</span>
+
+@code {
+    [Parameter, EditorRequired] public int Index { get; set; }
+    private static readonly string[] _figures = ["rose", "velvet", "gold", "muse", "dusk", "night"];
+    private string Source => Index is >= 6 and < PlayerInfo.AvatarCount
+        ? $"assets/characters/{_figures[Index - 6]}.webp"
+        : $"assets/avatars/{(Index is >= 0 and < 6 ? Index : 0)}.png";
+}

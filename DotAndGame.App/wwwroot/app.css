@@ -1,0 +1,69 @@
+*{box-sizing:border-box;scrollbar-color:#79455e transparent;scrollbar-width:thin}
+:root{color-scheme:dark;--wine:#241523;--pink:#ed72af;--line:#68334f;--dim:#d4b8c8;--gold:#ffcf9f;--font:Georgia,serif;accent-color:#d74187}
+body{margin:0;color:#f7edf3;background:#100a10 url(assets/backgrounds/lounge-menu.webp) center/cover fixed;font:clamp(14px,1.08vw,28px)/1.44 'Segoe UI',sans-serif;user-select:none;overflow:hidden}
+button,input,select{font:inherit;color:inherit;background:#21121ff2;border:1px solid var(--line);border-radius:.7em;padding:.7em 1.15em;transition:.18s}
+button{cursor:pointer;background:linear-gradient(#3a2034,#211120);box-shadow:inset 0 1px #ffffff12}
+button:hover:enabled,.on,.selected{border-color:var(--pink);background-color:#62223e;box-shadow:inset 0 0 1.5em #db367346,0 0 1em #d9307630}
+button:active:enabled{scale:.97}
+:focus-visible{outline:2px solid #ffc7dc;outline-offset:3px}
+button:disabled{opacity:.52;cursor:default}
+.primary{background:#9e2158 url(assets/decorations/primary.png) center/100% 100%;border-radius:4em;border:1px solid #ff8cb4;font-weight:650;box-shadow:0 .4em 1.6em #c2246444;padding:.83em 1.8em;text-shadow:0 1px 3px #52072d}
+.primary:hover:enabled{filter:brightness(1.22);translate:0 -2px}
+.bare,.bare:hover:enabled{padding:0;background:none;box-shadow:none;border:0}
+small{display:block;color:var(--dim);font-size:.83em;letter-spacing:.055em}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand,.splash{font-family:var(--font);line-height:1.04}
+h1{font-size:3.3em}h2{font-size:2em}h3{font-size:1.36em}p{color:var(--dim)}
+.shell{display:grid;grid-template-columns:17% auto;height:100dvh;background:linear-gradient(90deg,#150b17aa,transparent)}
+aside{padding:2.4em 1em;display:flex;flex-direction:column;gap:.45em;background:linear-gradient(170deg,#1d101ef7,#100a10ed);border-right:1px solid #64364c85}
+.brand{font-weight:bold;font-size:1.35em;display:flex;align-items:center;gap:.55em;margin-bottom:1.9em}
+aside button,.identity{display:flex;align-items:center;gap:.85em;border:1px solid transparent;background:none;box-shadow:none;font-weight:500;min-width:0}
+aside button>img{width:1.65em;border-radius:30%;mix-blend-mode:screen}
+.on{background:linear-gradient(90deg,#8b1e4f99,#361427b3)!important;border-color:#cc5283!important}
+.quit{margin-top:auto}
+.content{padding:0 3vw 5vh;overflow:auto;animation:open .38s;display:flex;flex-direction:column}
+header,.bar,.row,.top{display:flex;align-items:center;gap:1em}
+header{height:11vh;flex-shrink:0;justify-content:space-between}
+header small,.hero small,.lobby>small,.win small{font-weight:600;letter-spacing:.19em;color:#e599b9}
+.identity{padding:.35em 1em .35em .4em;background:#1a101ba8;border-color:#52263c;border-radius:4em}
+
+em{font-weight:400;color:#ffa2c9}
+.tiles,.slots,.collection{display:grid;gap:1.25em;grid-template-columns:repeat(3,1fr)}
+.panel{border:1px solid var(--line);border-radius:1.2em;background:linear-gradient(145deg,#321b2ded,#160e19f5);box-shadow:inset 0 1px #ffffff10,0 1em 4em #08020766;padding:2em;animation:open .3s}
+.box,.slot,.win,.lobby,.splash{display:flex;flex-direction:column;align-items:center;gap:1.3em;justify-content:center;text-align:center}
+.box{width:min(42em,95%);margin:auto}
+.box>input,.settings label{width:90%}
+.settings label{display:flex;justify-content:space-between;align-items:center}
+input[type=checkbox]{width:1.45em;height:1.45em}
+input[type=range]{width:45%}
+.row{justify-content:center;flex-wrap:wrap}
+.row input{max-width:12em}
+input[type=number]{width:8em}
+article.box{width:53em;text-align:left;align-items:start;gap:.95em}
+article h3{color:#ed96b8}
+.lobby,.splash{min-height:100vh;background:#120a14a6;padding:2em}
+.slots{grid-template-columns:repeat(4,1fr);margin:1em;width:85%}
+.slot{min-height:34vh;overflow-wrap:anywhere;min-width:0}
+.green{color:#80d59d}
+.veil,.toast{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#0b050ecd;backdrop-filter:blur(7px)}
+.veil section{max-width:87vw;max-height:92vh;overflow:auto;text-align:center}
+.toast{inset:auto 2vw 3vh auto;padding:1em 2em;max-width:42em;border:1px solid #a34a73;border-radius:1em;animation:open .2s}
+.splash{font-size:2em}.splash i{font-size:2em;color:var(--pink);animation:pulse 1s infinite alternate}
+.bar{margin:1em 0 2em;flex-wrap:wrap}.bar h2{margin-right:auto}
+.collection{grid-template-columns:repeat(auto-fill,minmax(max(11.25vw,145px),1fr));row-gap:2em}
+.collection button,.options button{display:grid;justify-items:center;gap:.5em}
+.face{--edge:#ae3c6b;display:grid;grid-template-rows:11% 18% 44% 27%;width:11.2em;height:16em;font-size:inherit;text-align:center;line-height:1.1;overflow:hidden;background:linear-gradient(118deg,#fff1ed,#ecbdc8 80%,#ffcfd7);color:#28101f;border-radius:.72em;border:.17em solid #ffc6de;box-shadow:0 .45em 1em #0e020bbb,inset 0 0 0 .11em var(--edge);padding-bottom:.2em;pointer-events:none}
+.face>:first-child{color:#25152c;font-size:.69em;font-weight:700;letter-spacing:.055em;text-transform:uppercase;background:var(--edge);display:grid;place-items:center}
+.foal{display:block;width:100%;height:100%}
+.face.Малыш{--edge:#ed77ad}.face.Обычный{--edge:#a682fc}.face.Волшебный{--edge:#74cbfa}
+.face.Заклинание{--edge:#6ed7a7}.face.Бонус{--edge:#ffa35c}.face.Штраф{--edge:#f9da55}.face.Быстроножка{--edge:#ff595e}
+.face strong,.face span{align-self:center;padding:0 .48em}
+.face strong{font:700 .97em/1.02 var(--font)}
+.face span{font-size:.72em;font-weight:600}
+.art{margin:0 .5em;background:radial-gradient(ellipse,var(--edge),#210f25);overflow:hidden;border-radius:.6em;border:1px solid #581936}
+.art>img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.zoom{font-size:min(4.5vh,4vw)}
+.collection button:hover .face,.options button:hover .face{outline:.2em solid var(--pink);translate:0 -.35em}
+@keyframes open{from{opacity:0;transform:translateY(.6em) scale(.98)}}
+@keyframes pulse{to{filter:brightness(1.5) drop-shadow(0 0 .5em #ed72af)}}
+.collection{grid-template-columns:repeat(auto-fill,minmax(max(12.5vw,160px),1fr))}.collection button{font-size:min(1.05vw,1.8vh)}

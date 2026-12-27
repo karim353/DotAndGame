@@ -1,0 +1,32 @@
+<div class="bar"><div><h2>@CardCatalog.Label</h2><small>Колода @CardCatalog.MainCount · Ясли @CardCatalog.NurseryCount</small></div><input placeholder="Поиск по названию" @bind="_search" @bind:event="oninput"/>
+    <select @bind="_filter"><option value="">Все типы</option>@foreach (var k in CardCatalog.All.Select(d => d.Kind).Distinct()){<option>@k</option>}</select>
+    <button @onclick="()=>_sort=!_sort">@(_sort?"А → Я":"По номеру")</button>
+</div>
+<div class="collection">
+    @foreach (var d in Cards)
+    {
+        <button class="bare" @onclick="()=>_preview=d"><Face Card="d"/><small>№ @d.Id.ToString("D2")　× @d.Copies</small></button>
+    }
+</div>
+@if (_preview is {} card)
+{<div class="veil" @onclick="()=>_preview=null"><button class="bare zoom"><Face Card="card"/></button></div>}
+
+@code {
+    private string _search = "";
+    private string _filter = "";
+    private bool _sort;
+    private CardDefinition? _preview;
+
+    private IEnumerable<CardDefinition> Cards
+    {
+        get
+        {
+            var cards = CardCatalog.All.Where(card => card.Name.Contains(_search, StringComparison.OrdinalIgnoreCase));
+            if (_filter.Length > 0)
+            {
+                cards = cards.Where(card => card.Kind.ToString() == _filter);
+            }
+            return _sort ? cards.OrderBy(card => card.Name) : cards;
+        }
+    }
+}

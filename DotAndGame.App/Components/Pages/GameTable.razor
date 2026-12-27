@@ -1,0 +1,143 @@
+<div class="table" @onclick="ClearSelection">
+    <div class="top">
+        <button @onclick="OnMenu">☰　Меню</button>
+        <span>@(Board.Round == 0 ? "Подготовка" : $"Партия　·　Ход {Board.Round}")</span>
+        <strong @key="Board.Round">@Room.People[ActiveSeat].Name　·　@Board.Phase</strong>
+        <b class="@(Room.Seconds is >0 and <6?"urgent":"")">◷　@(Room.Seconds==0?"∞":Room.Seconds+" с")</b>
+        <small>●　@Ping мс</small>
+    </div>
+    <div class="players">
+        @foreach (var i in Enumerable.Range(0,4))
+        {
+            var player=Room.People[i];var place=Board.Players[i];
+            <button title="@(HasTarget(i) ? "Разыграть карту" : "Осмотреть стойло и портрет")" class="seat @(ActiveSeat==i?"on":"") @(HasTarget(i)?"valid":"")" @onclick="()=>SeatClickAsync(i)"
+                @ondragover:preventDefault @ondrop="()=>DropAsync(i)">
+                <Portrait Index="player.Avatar" />
+                <div><b>@(i+1) · @player.Name @(Room.Me==i?"· Вы":"")</b>
+                    <small>@place.Progress.Caption @(place.Frozen?"❄":"")@(place.Shielded?"◈":"")</small>
+                    <progress max="@place.Progress.Goal" value="@place.Progress.Value"></progress>
+                </div>
+                <span class="backs">@for (int k=0;k<Math.Min(6,place.Count);k++){<i></i>}　@place.Count</span>
+            </button>
+        }
+        <small>@CardCatalog.Label</small>
+    </div>
+    <div class="felt @(_dragging?"dragging":"")" @ondragover:preventDefault @ondrop="()=>DropAsync(Room.Me)">
+        <div class="rivals">
+            @foreach (var i in Enumerable.Range(1,3).Select(x=>(Room.Me+x)%4))
+            {
+                <div><small>@Room.People[i].Name</small><div class="stable">@Stable(i)</div></div>
+            }
+        </div>
+        <div class="piles">
+            <button @onclick='()=>_pile="Ясли"'>
+                @if (Board.Nursery.Length == 0) { <i>✧</i> }
+                else { <Face Card="Get(Board.Nursery[^1])"/> }
+                Ясли　@Board.Nursery.Length
+            </button>
+            <button class="deck @(Draw!=null?"lit":"")" disabled="@(Draw==null)" @onclick="()=>PlayAsync(Draw!)">
+                <img src="assets/cards/backs/club.png"/>Колода　@Board.Deck</button>
+            <button @onclick='()=>_pile="Сброс"'>
+                @if (Board.Discard.Length>0){<Face Card="Get(Board.Discard[^1])"/>}else{<i>✧</i>}Сброс　@Board.Discard.Length
+            </button>
+            @if (Board.Stack.Length>0){<button class="stack" @onclick="()=>Inspect(Board.Stack[^1])" @onclick:stopPropagation><Face Card="Get(Board.Stack[^1])"/>В игре　@Board.Stack.Length</button>}
+        </div>
+        <div class="myzone"><small>♛　Ваше стойло　·　@Board.Players[Room.Me].Progress.Caption</small>
+            <div class="stable">@Stable(Room.Me)</div>
+        </div>
+        <div class="hint @(Mine?"mine":"")">@(Mine?Board.Hint:Board.Actor>=0?"Ходит "+Room.People[Board.Actor].Name+"　·　"+Board.Phase:Board.Hint)</div>
+    </div>
+    <div class="right">
+        @if (_selected >= 0)
+        {
+            <button class="bare inspection" @onclick="ClearSelection" @onclick:stopPropagation title="Закрыть просмотр (Esc)">
+                <Face Card="Get(_selected)"/>
+                <small>×　Закрыть　<kbd>Esc</kbd></small>
+            </button>
+        }
+        else
+        {
+            <div class="log panel"><h3>Журнал игры</h3>
+            @foreach (var e in Board.Log)
+            {<div @key="e.Index"><b>@(e.Player>=0?Room.People[e.Player].Name:"Игра")</b>　@e.Text @(e.Card>=0?"· "+Get(e.Card).Name:"")</div>}
+            </div>
+        }
+        <div class="actions">
+            @if (_selected>=0 && Board.Legal.Any(x=>x.Card==_selected && x.Type==MoveType.PlayCard))
+            {
+                @foreach (var m in Board.Legal.Where(x=>x.Card==_selected))
+                {<button class="primary" @onclick="()=>PlayAsync(m)">@(m.Target==Room.Me?"Разыграть":Room.People[m.Target].Name)</button>}
+            }
+            else if(Draw!=null){<button class="primary" @onclick="()=>PlayAsync(Draw)">@(Board.Phase==GamePhase.Добор?"Взять карту":"Добрать вместо хода")</button>}
+            else if(Board.Legal.Any(x=>x.Type==MoveType.EndTurn)){<button class="primary" @onclick="()=>PlayAsync(Board.Legal[0])">Завершить ход</button>}
+            else if(!Mine){<small>Ожидание хода</small>}
+        </div>
+    </div>
+    <div class="hand" style="--n:@Board.Hand.Length">
+        @for (int j=0;j<Board.Hand.Length;j++)
+        {
+            int c=Board.Hand[j];
+            bool ok=Board.Legal.Any(m=>m.Card==c && m.Type==MoveType.PlayCard);
+            <button @key="c" data-card="@c" class="bare held @(_selected==c?"picked":"") @(ok?"playable":"")" style="--d:@((2*j-Board.Hand.Length+1))"
+                aria-pressed="@(_selected == c ? "true" : "false")" draggable="@(ok?"true":"false")"
+                @ondragstart="()=>StartDrag(c)" @ondragend="ClearSelection"
+                @onclick="()=>Inspect(c)" @onclick:stopPropagation title="@Get(c).Text">
+                <Face Card="Get(c)"/>
+            </button>
+        }
+    </div>
+    <small class="limit">Рука　@Board.Hand.Length / @Board.Players[Room.Me].Limit</small>
+</div>
+@if (Mine && Board.Phase is GamePhase.Ответ or GamePhase.Цель or GamePhase.Выбор)
+{
+    <div class="veil decision"><section class="panel">
+        <small>@Board.Phase　·　@Room.Seconds с</small><h2>@Board.Hint</h2>
+        @if (Board.Stack.Length>0){<p>@Get(Board.Stack[0]).Name　·　@Get(Board.Stack[0]).Text</p>}
+        <div class="options">
+            @foreach (var m in Board.Legal.DistinctBy(m=>m.Type==MoveType.CounterCard?new Move(MoveType.CounterCard):m))
+            {
+                @if (m.Type==MoveType.SelectCard)
+                {
+                    <button class="bare" @onclick="()=>PlayAsync(m)"><Face Card="Get(m.Card)"/><small>@Owner(m.Card)</small></button>
+                }
+                else {<button @onclick="()=>PlayAsync(m)">@Label(m)</button>}
+            }
+        </div>
+    </section></div>
+}
+@if (_inspected is int seat)
+{
+    var participant = Room.People[seat];
+    var status = Board.Players[seat];
+    <div class="veil" @onclick="()=>_inspected=null">
+        <section class="panel player-detail" role="dialog" aria-label="Стойло игрока" @onclick:stopPropagation>
+            <Portrait Index="participant.Avatar"/>
+            <div class="detail-body">
+                <small>МЕСТО 0@(seat + 1)　·　@(seat == ActiveSeat ? "Сейчас ходит" : "За столом")</small>
+                <h2>@participant.Name</h2>
+                <p>@status.Progress.Caption　·　Карт на руке @status.Count</p>
+                <h3>Стойло</h3>
+                <div class="detail-cards">
+                    @foreach (int c in status.Stable) { <Face Card="Get(c)" /> }
+                    @if (status.Stable.Length == 0) { <p>Пока нет карт</p> }
+                </div>
+                <button class="primary" @onclick="()=>_inspected=null">К столу</button>
+            </div>
+        </section>
+    </div>
+}
+@if (_pile!="")
+{
+    <div class="veil" @onclick='()=>_pile=""'><section class="panel"><h2>@_pile　×</h2>
+        <div class="options">@foreach (var c in (_pile=="Ясли"?Board.Nursery:Board.Discard).Reverse()){<Face Card="Get(c)"/>}</div>
+    </section></div>
+}
+
+@code {
+    private RenderFragment Stable(int i) => @<text>
+        @foreach (var c in Board.Players[i].Stable)
+        {
+            <button @key="c" class="bare" title="@(Get(c).Name+" · "+Get(c).Text)" @onclick="()=>Inspect(c)" @onclick:stopPropagation><Face Card="Get(c)"/></button>
+        }
+    </text>;
+}

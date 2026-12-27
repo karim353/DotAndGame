@@ -1,0 +1,82 @@
+.table{height:100vh;overflow:clip;position:relative;display:grid;grid-template-columns:18% minmax(0,1fr) 19%;grid-template-rows:9% 62% 29%;grid-template-areas:'top top top' 'players felt right' 'players hand right';background:linear-gradient(#130b17c4,#16081488);isolation:isolate}
+.table:before{content:'';position:absolute;inset:7% 9% 10%;background:#29101d url(assets/backgrounds/game-table.webp) center/100% 100%;box-shadow:0 0 0 .22em #69253e,0 0 0 .65em #280f1e,0 0 0 .75em #964a64,0 2em 5em #000;border-radius:26%;z-index:-1}
+.top{grid-area:top;justify-content:space-between;padding:0 1.4vw;background:#150d19dc}
+.top strong,.top b,.hint{background:linear-gradient(#412132,#190d19);border:1px solid #995070;border-radius:4em;padding:.42em 1.5em}
+.top strong{min-width:21vw;text-align:center;animation:open .4s}
+.top b,.mine,.urgent{color:#ff95c3}.urgent{animation:pulse .5s alternate infinite}
+.players,.right{display:flex;flex-direction:column;gap:1.3vh;padding:3vh 1vw;min-width:0}
+.players{grid-area:players}
+.seat{display:grid;grid-template-columns:4em 1fr;grid-template-rows:auto auto;text-align:left;align-items:center;padding:.7em;gap:.45em;background:#1a0f1bef}
+.seat>img{width:3.75em;border-radius:50%;grid-row:span 2}
+.seat>div,.seat b{min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat small{color:#ffcaab}
+progress{display:block;width:100%;height:.5em;margin-top:.3em}
+.backs{display:flex;align-items:center;font-size:.81em;padding-left:.5em}
+.backs i{width:1.3em;height:1.75em;background:url(assets/cards/backs/club.png) center/cover;margin-left:-.5em;border:1px solid #925072;border-radius:.2em;transform:rotate(8deg)}
+.valid{outline:2px solid #92dfb2}
+.felt{grid-area:felt;min-width:0;display:grid;grid-template-rows:28% 34% 29% 9%;text-align:center;min-height:0;padding:1vh 1vw}
+.rivals,.piles,.stable,.myzone{display:flex;justify-content:center;align-items:center;gap:1vw}
+.rivals>div{width:31%;min-width:0}
+.stable{gap:.22em;padding-top:.45em;height:12vh}
+.stable button{flex:0 1 4.7em;min-width:0;font-size:.97vh;transition:.18s}
+.stable button:last-child{flex-basis:7.7em}
+.stable .face{font-size:.69em;animation:arrive .4s}
+.stable button:hover,.stable button:focus-visible{z-index:5;scale:1.5}
+.myzone{flex-direction:column;gap:.1em;min-width:0}
+.myzone .stable{font-size:1.1em;width:100%}
+.myzone button{font-size:1.12vh;flex-basis:8em}
+.piles{gap:2.5vw}
+.piles button{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.5em 1em;color:var(--dim);font-size:.91em;background:#180b18b5}
+.piles .deck{opacity:1}
+.piles .deck:disabled{pointer-events:none}
+.piles img,.piles i{height:10vh;width:7vh;object-fit:cover;border-radius:.42em;box-shadow:0 .2em #45182a,0 .3em #ac7786,0 .45em #441625}
+.piles .face{font-size:.625vh}
+.piles i{display:grid;place-items:center;border:1px dashed #8a486b}
+.lit{outline:2px solid var(--pink);animation:pulse 1.4s infinite alternate}
+.hint{width:fit-content;align-self:center;justify-self:center;z-index:3;pointer-events:none}
+.right{grid-area:right;justify-content:space-between;align-items:stretch}
+.log{overflow:auto;padding:0;font-size:.94em;max-height:60vh}
+.log h3{position:sticky;top:0;padding:.85em;background:#40192f;font-size:1.15em}
+.log>div{border-top:1px solid #62334d6b;padding:.85em;color:var(--dim);animation:open .22s}
+.log b{color:#f394ba}
+.inspection{align-self:center;font-size:min(1.45vw,2.9vh)}
+.inspection small{display:inline-flex;align-items:center;gap:.8em;margin-top:.85em;border:1px solid var(--line);border-radius:2em;padding:.35em 1em;color:inherit;background:var(--wine)}
+.inspection:hover small{border-color:var(--pink)}
+.inspection kbd{font-size:.85em;color:var(--dim)}
+.actions{display:grid;gap:.45em;margin-bottom:2vh}
+.actions button{padding:.75em .2em}
+/* Ограничиваем веер центральной колонкой, чтобы кнопки хода оставались в окне. */
+.hand{grid-area:hand;min-width:0;min-height:0;display:flex;justify-content:center;align-items:flex-start;padding-top:2.5vh}
+.held{font-size:min(1.12vw,1.5vh);min-width:0;flex:0 1 min(10em,calc(47vw / max(1,var(--n) - 1)));transform-origin:center bottom;transform:rotate(clamp(-8deg,calc(var(--d) * 1.05deg),8deg));animation:arrive .36s;transition:transform .23s}
+.held:last-child{flex:0 0 11.2em}
+.held:hover .face,.held:focus-visible .face{outline:.13em solid #ffc7dc}
+.held.picked{transform:translateY(-1.5vh) scale(1.06);z-index:6}
+/* Веер сжимает кнопки. Вся открытая карта должна принимать повторный клик. */
+.held.picked .face{pointer-events:auto;outline:.15em solid var(--pink)}
+.held.picked .face>*{pointer-events:none}
+.playable .face{border-color:var(--edge);box-shadow:0 0 1em #f65b9e55,0 .6em 1em #120710bf}
+.playable{cursor:grab}
+.dragging{box-shadow:inset 0 0 4em #ffa1c33b;border-radius:2em}
+.limit{position:absolute;left:2vw;bottom:2vh}
+.decision{background:#10051194;backdrop-filter:blur(2px)}
+.options{display:flex;gap:1em;justify-content:center;flex-wrap:wrap;margin-top:1.3em}
+.options .face{font-size:max(13px,1vw)}
+.veil h2{margin:.5em 0}
+.win{animation:win .8s}
+@keyframes arrive{from{opacity:0;translate:0 -4em;rotate:y 90deg}}
+@keyframes win{from{scale:.75;opacity:0;filter:brightness(3)}}
+@media(max-aspect-ratio:3/2){.table{font-size:1.21vw}.table:before{inset-inline:6%}}
+@media(max-height:700px){.players,.right{padding-top:1vh}.seat{padding:.45em}.slot{gap:.9em}.box{gap:1em}}
+.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.decision h2{max-width:34em;margin:.6em auto;font-size:1.55em;line-height:1.26}.decision .panel{min-width:28em}.dragging .stable{opacity:.55}.table:has(.dragging) .seat:not(.valid){opacity:.5;cursor:no-drop}.seat.valid{cursor:copy}
+
+.right{min-height:0}
+.actions{min-height:0;overflow-y:auto;overflow-x:hidden;padding:.25em}
+.actions button{overflow-wrap:anywhere;min-width:0}
+@media(max-height:700px){
+ .actions{gap:.3em;margin-bottom:1vh}
+ .actions button{padding:.52em .2em}
+ .inspection{font-size:min(1.4vw,2.4vh)}
+}
+.drag-preview{position:fixed;left:0;top:0;z-index:18;pointer-events:none;transform:translate(-50%,-55%) rotate(-5deg);font-size:min(1.12vw,1.56vh);opacity:.94}

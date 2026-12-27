@@ -1,0 +1,135 @@
+@if (_room is {Game:{} board} r)
+{
+    <GameTable Room="r" OnMove="PlayAsync" OnMenu='()=>_modal="Меню"' Ping="@(_client?.Latency??0)" />
+    @if (board.Winner is int winner)
+    {
+        <div class="veil"><section class="panel win finale">
+            @if (winner>=0){<Portrait Index="r.People[winner].Avatar" />}
+            <div class="results">
+            <small>ИТОГИ ПАРТИИ • @board.Round ХОДОВ</small>
+            <h1>@(winner<0?board.Hint:r.People[winner].Name+" побеждает!")</h1>
+            @foreach (var i in Enumerable.Range(0,4).OrderByDescending(i=>board.Players[i].Progress.Value))
+            {<p>@r.People[i].Name　@board.Players[i].Progress.Caption</p>}
+            @if (r.Me==0){<button class="primary" @onclick='()=>SendAsync(MessageType.Lobby)'>Вернуться в лобби</button>}
+            <button @onclick="LeaveAsync">Выйти</button>
+            </div>
+        </section></div>
+    }
+}
+else if(_room is {} lobby)
+{
+    <main class="lobby">
+        <small>@CardCatalog.Label　 /　 @(_bots.Count>0?"ДЕМО":"ПРИВАТНЫЙ СТОЛ")</small>
+        <h1>Игровое лобби</h1>
+        <LobbySeats Lobby="lobby" />
+        <div class="row"><button @onclick="()=>CopyAsync(Addr)">@Addr　⧉</button>
+            <button title="@_pin" @onclick="()=>CopyAsync(_pin)">SHA-256　@_pin[..8]…　⧉</button>
+            <label>Таймер <select disabled="@(lobby.Me!=0)" value="@lobby.Timer" @onchange='e=>SendAsync(MessageType.Settings,int.Parse(e.Value!.ToString()!))'>
+                @foreach (int t in new[]{0,15,30,60,90}){<option value="@t">@(t==0?"Выкл.":t+" с")</option>}
+            </select></label>
+        </div>
+        @if (_host?.DiscoveryError!=null){<p>Поиск LAN недоступен. Используйте адрес вручную.</p>}
+        <div class="row"><button @onclick="LeaveAsync">Выйти</button>
+            <button @onclick='()=>SendAsync(MessageType.Ready,lobby.People[lobby.Me].Ready?0:1)'>@(lobby.People[lobby.Me].Ready?"Отменить готовность":"Я готов")</button>
+            @if (lobby.Me==0){<button class="primary" disabled="@(lobby.People.Length!=4||lobby.People.Any(p=>!p.Online||!p.Ready))" @onclick='()=>SendAsync(MessageType.StartGame)'>Начать игру</button>}
+        </div>
+    </main>
+}
+else
+{
+    <div class="shell">
+    <aside><div class="brand"><span class="crest"></span>DotAndGame</div>
+        @for (int j=0;j<_nav.Length;j++)
+        {
+            int i=j;
+            <button class="@(_page==_nav[i] || i==1 && _page=="Найти игру"?"on":"")" @onclick="()=>Go(_nav[i])"><img src="assets/icons/@(_icons[i]).png"/>@_nav[i]</button>
+        }
+        <button class="quit" @onclick="()=>Application.Current?.Quit()"><img src="assets/icons/10.png"/>Выйти</button>
+    </aside>
+    <main class="content @(_page=="Главная"?"home":"")" @key="_page">
+        <header>
+            <small>✦　@((_page == "Главная" ? CardCatalog.Label : _page).ToUpperInvariant())</small>
+            <button class="identity" @onclick='()=>Go("Профиль")'><Portrait Index="_avatar"/>@_name</button>
+        </header>
+        @switch (_page)
+        {
+            case "Главная":
+                <HomePage OnCreate="demo => CreateAsync(demo)" OnNavigate="Go" />
+                break;
+            case "Коллекция":
+                <CollectionPage />
+                break;
+            case "Профиль":
+                <section class="panel dressing">
+                    <div class="preview-frame">
+                        <Portrait Index="_avatar" />
+                        <div class="plate">@_name</div>
+                    </div>
+                    <div class="editor">
+                        <small>ПОРТРЕТ　@(_avatar+1) / @PlayerInfo.AvatarCount</small>
+                        <h2>Ваш персонаж</h2>
+                        <label>Никнейм<input @bind="_name" @bind:event="oninput" maxlength="16" placeholder="Введите имя"/></label>
+                        <div class="avatars" role="group" aria-label="Выбор портрета">
+                            @for (int j=0;j<PlayerInfo.AvatarCount;j++)
+                            {
+                                int i=j;
+                                <button class="bare @(_avatar==i?"selected":"")" aria-label="Портрет @(i+1)"
+                                    aria-pressed="@(_avatar==i?"true":"false")" @onclick="()=>_avatar=i">
+                                    <Portrait Index="i" />
+                                </button>
+                            }
+                        </div>
+                        <button class="primary" @onclick="Save">Сохранить профиль</button>
+                    </div>
+                </section>
+                break;
+            case "Найти игру":
+                <div class="illustrated"><Portrait Index="7" />
+                <section class="panel box"><h2>Найти игру</h2>
+                    <button @onclick="FindAsync">Обновить список LAN</button>
+                    @if (_games.Count==0){<p>Лобби не найдены. Можно ввести адрес вручную.</p>}
+                    @foreach (var a in _games){<button @onclick="()=>{_address=a.Address;_port=a.Port;}">@a.Name · @a.Count/4 · @a.Address · @a.Delay мс</button>}
+                    <div class="row"><label>Адрес <input @bind="_address"/></label><label>Порт <input type="number" min="1" max="65535" @bind="_port"/></label></div>
+                    <input @bind="_pin" placeholder="Отпечаток SHA-256 от хоста"/>
+                    <small>Получите отпечаток лично у создателя лобби</small>
+                    <button class="primary" @onclick="()=>JoinAsync()">Подключиться</button>
+                </section></div>
+                break;
+            case "Настройки":
+                <div class="illustrated"><Portrait Index="4" /><section class="panel box settings"><h2>Настройки</h2>
+                    <label>Музыка　@_music% <input type="range" @bind="_music" @bind:after="ApplySettingsAsync"/></label>
+                    <label>Эффекты　@_volume% <input type="range" @bind="_volume" @bind:after="ApplySettingsAsync"/></label>
+                    <label>Выключить звук <input type="checkbox" @bind="_muted" @bind:after="ApplySettingsAsync"/></label>
+                    @if (OperatingSystem.IsWindows())
+                    {
+                        <label>Полный экран <input type="checkbox" @bind="_full" @bind:after="ApplySettingsAsync"/></label>
+                    }
+                    <label>Уменьшить движение <input type="checkbox" @bind="_still" @bind:after="ApplySettingsAsync"/></label>
+                    <button @onclick="async()=>{_music=24;_volume=55;_muted=_still=_full=false;await ApplySettingsAsync();}">Сбросить настройки</button>
+                </section></div>
+                break;
+            case "Правила":
+                <RulesPage />
+                break;
+        }
+    </main></div>
+}
+
+@if (_modal!="" && _lost=="")
+{
+    <div class="veil"><section class="panel box"><h2>Меню стола</h2><p>Во время просмотра меню партия продолжается.</p>
+        <button class="primary" @onclick='()=>_modal=""'>Продолжить</button>
+        <button @onclick="()=>_client?.Disconnect()">Проверить переподключение</button>
+        <button @onclick="LeaveAsync">Покинуть стол</button>
+    </section></div>
+}
+@if (_lost!="" || _room?.Paused==true)
+{
+    <div class="veil"><section class="panel box"><h2>Игра приостановлена</h2>
+        @if (_lost!=""){<p title="@_lost">Связь с хостом потеряна. Если хост закрыл приложение, создайте новую партию.</p><button class="primary" @onclick="RetryAsync">Переподключиться</button>}
+        else {<p>Ждём возвращения · @string.Join(", ",_room!.People.Where(p=>!p.Online).Select(p=>p.Name))</p>}
+        <button @onclick="LeaveAsync">Выйти</button>
+    </section></div>
+}
+@if (_busy!=""){<div class="veil"><h2>@_busy</h2></div>}
+@if (_message!=""){<div class="toast" role="status">@_message</div>}

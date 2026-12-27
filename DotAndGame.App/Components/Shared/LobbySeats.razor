@@ -1,0 +1,27 @@
+<div class="slots">
+    @for (int index = 0; index < 4; index++)
+    {
+        if (index >= Lobby.People.Length)
+        {
+            <section class="panel slot vacant">
+                <h2>＋</h2>
+                <p>Свободное место</p>
+            </section>
+        }
+        else
+        {
+            var player = Lobby.People[index];
+            string status = player.Ready ? "Готов" : "В ожидании";
+            <section class="panel slot occupied">
+                <small>@(index == 0 ? "♛ ХОСТ" : "МЕСТО 0" + (index + 1)) @(index == Lobby.Me ? " • ВЫ" : "")</small>
+                <Portrait Index="player.Avatar" />
+                <h3>@player.Name</h3>
+                <b class="@(player.Ready && player.Online ? "green" : "")">@(player.Online ? status : "Нет связи")</b>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameStateMessage Lobby { get; set; } = null!;
+}

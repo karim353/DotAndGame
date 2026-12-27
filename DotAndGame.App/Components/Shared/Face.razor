@@ -1,0 +1,24 @@
+<div class="face @Card.Kind">
+    <div>@Card.Kind</div>
+    <strong>@Card.Name</strong>
+    <div class="art">
+        @if (Card.Kind == CardType.Малыш)
+        {
+            <Foal Id="BabyIndex[Card.Id]" />
+        }
+        else if (Card.IsAdultUnicorn)
+        {
+            <Portrait Index="@(_faces[Card.Id % _faces.Length])" />
+        }
+        else {<img src="assets/cards/illustrations/@(Card.Id).svg" alt="" /> }
+    </div>
+    <span>@Card.Text</span>
+</div>
+@code {
+    [Parameter, EditorRequired] public CardDefinition Card { get; set; } = null!;
+    private static readonly Dictionary<int, int> BabyIndex = CardCatalog.All
+        .Where(card => card.Kind == CardType.Малыш)
+        .Select((card, index) => (card.Id, index))
+        .ToDictionary(item => item.Id, item => item.index);
+    private static readonly int[] _faces = [0, 1, 2, 5, 6, 4, 8, 3, 11, 9, 7, 10, 5, 2, 1, 3, 0, 11, 8, 10, 9, 7, 6, 4];
+}

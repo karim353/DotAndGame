@@ -1,0 +1,18 @@
+using Foundation;
+using UIKit;
+
+namespace DotAndGame.App;
+
+public static class Program
+{
+    public static void Main(string[] args) => UIApplication.Main(args, null, typeof(AppDelegate));
+}
+
+[Register("AppDelegate")]
+public class AppDelegate : MauiUIApplicationDelegate
+{
+    protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+}
+
+[Register("SceneDelegate")]
+public class SceneDelegate : MauiUISceneDelegate { }

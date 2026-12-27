@@ -1,0 +1,24 @@
+<svg class="foal" viewBox="0 0 160 110" aria-hidden="true" style="color:@Mane">
+    <g fill="#ffe49d">
+        <path d="M25 14l2 8 7 3-7 2-2 9-3-9-7-2 7-3zM129 29l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <circle cx="119" cy="12" r="2"/><circle cx="35" cy="52" r="2"/>
+        <circle cx="144" cy="65" r="1.5"/><circle cx="56" cy="11" r="1.5"/>
+    </g>
+    <g stroke="#43214a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="currentColor" d="M74 37Q100 8 116 40Q125 52 117 64Q119 76 132 76Q117 91 103 85Q111 96 94 99L69 86Z"/>
+        <path fill="#fff5ec" d="M55 54Q59 26 90 35Q107 40 104 66L114 95L71 99L73 82Q40 91 40 73Q40 66 55 54Z"/>
+        <path fill="#ffd577" d="M66 40L49 12L79 33ZM60 29L68 26M55 21L59 20"/>
+        <path fill="#fff4e8" d="M86 44Q81 24 97 20Q105 37 94 46"/>
+        <path fill="currentColor" d="M86 34Q66 19 52 38Q48 45 39 44Q50 60 72 46Q71 52 66 55Q84 54 86 34Z"/>
+        <path fill="none" d="M67 62Q75 71 83 61L86 62M50 72l2-1M58 78q4 2 7-1"/>
+        <ellipse cx="85" cy="72" rx="6" ry="3" fill="#ffb5c3" stroke="none"/>
+        <path fill="#f3dffc" d="M6 110Q8 89 26 96Q38 77 56 94Q69 90 78 100Q88 83 102 93Q120 78 134 96Q150 91 156 110"/>
+    </g>
+</svg>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private static readonly string[] Colors = ["#ffa38e", "#8ad8ff", "#93f4d0", "#d0a4ff", "#ff8ac8",
+        "#ffc86d", "#8ad8ce", "#f7e6a3", "#acb4ff", "#ffb2e8", "#db9876", "#fc728a", "#b6df7e"];
+    private string Mane => Colors[Id];
+}
